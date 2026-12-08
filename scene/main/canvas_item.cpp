@@ -493,6 +493,12 @@ void CanvasItem::_notification(int p_what) {
 			}
 		} break;
 
+		case NOTIFICATION_TRANSFORM_CHANGED: {
+			if (_is_global_invalid()) {
+				_ALLOW_DISCARD_ get_global_transform();
+			}
+		} break;
+
 		case NOTIFICATION_RESET_PHYSICS_INTERPOLATION: {
 			if (is_visible_in_tree() && is_physics_interpolated_and_enabled()) {
 				RenderingServer::get_singleton()->canvas_item_reset_physics_interpolation(canvas_item);
@@ -1272,6 +1278,10 @@ RID CanvasItem::get_viewport_rid() const {
 void CanvasItem::set_block_transform_notify(bool p_enable) {
 	ERR_THREAD_GUARD;
 	block_transform_notify = p_enable;
+
+	if (!block_transform_notify && is_inside_tree() && _is_global_invalid()) {
+		_ALLOW_DISCARD_ get_global_transform();
+	}
 }
 
 bool CanvasItem::is_block_transform_notify_enabled() const {
